@@ -233,6 +233,64 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Improved Header Buttons */
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.menu-btn, .theme-toggle {
+  background: var(--card);
+  border: 1px solid var(--border);
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.3rem;
+  color: var(--text);
+  transition: all 0.2s;
+  padding: 0;
+}
+.menu-btn:hover, .theme-toggle:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.menu-btn:active, .theme-toggle:active { transform: scale(0.92); }
+
+/* Better Button Rows */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  align-items: center;
+}
+.btn-row button, .btn-row .btn, .btn-row label.btn-secondary {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+label.btn-secondary {
+  background: #e5e7eb;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 10px;
+}
+body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
+
+/* Card spacing */
+.card h2 { margin-bottom: 16px; }
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -263,9 +321,9 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
         <p class="subtitle">Professional Offline Permit Tracking System</p>
       </div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;">
-    <button class="menu-btn no-print" onclick="toggleMenu()">☰</button>
-    <button class="theme-toggle no-print" onclick="toggleTheme()">🌙</button>
+    <div class="header-actions no-print">
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">☰</button>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Theme">🌙</button>
   </div>
   </div>
 
