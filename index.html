@@ -302,7 +302,12 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  transition: opacity 0.6s ease, visibility 0.6s;
+  animation: splashFade 2.2s ease forwards;
+}
+@keyframes splashFade {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 .splash.hide {
   opacity: 0;
@@ -416,11 +421,11 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 <div class="sidebar" id="sidebar">
   <h3>JMR Menu</h3>
-  <button class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
-  <button class="menu-item" onclick="showSection('add')">➕ Add / Edit Permit</button>
+  <button class="menu-item active" onclick="showSection('dashboard')"> Dashboard</button>
+  <button class="menu-item" onclick="showSection('add')">+ Add / Edit Permit</button>
   <!-- Permit list is now in Dashboard -->
-  <button class="menu-item" onclick="showSection('calendar')">📅 Calendar View</button>
-  <button class="menu-item" onclick="showSection('tools')">⚙️ Backup & Tools</button>
+  <button class="menu-item" onclick="showSection('calendar')"> Calendar View</button>
+  <button class="menu-item" onclick="showSection('tools')"> Backup & Tools</button>
 </div>
 <div class="container">
   <div class="header">
@@ -432,8 +437,8 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
       </div>
     </div>
     <div class="header-actions no-print">
-    <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">☰</button>
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Theme">🌙</button>
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">Menu</button>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Theme">Theme</button>
   </div>
   </div>
 
@@ -527,9 +532,9 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
     <div class="card">
       <h2>Calendar View - Expiry Dates</h2>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
-        <button class="btn-secondary" onclick="changeMonth(-1)">◀ Prev</button>
+        <button class="btn-secondary" onclick="changeMonth(-1)">< Prev</button>
         <strong id="calMonth"></strong>
-        <button class="btn-secondary" onclick="changeMonth(1)">Next ▶</button>
+        <button class="btn-secondary" onclick="changeMonth(1)">Next ></button>
       </div>
       <div id="calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;"></div>
     </div>
@@ -582,7 +587,7 @@ function renderDashboard() {
   document.getElementById("dashboard").innerHTML = `
     <div class="dash-card total"><div class="num">${total}</div><div class="label">Total Permits</div></div>
     <div class="dash-card active"><div class="num">${active}</div><div class="label">Active</div></div>
-    <div class="dash-card expiring"><div class="num">${expiring}</div><div class="label">Expiring ≤30d</div></div>
+    <div class="dash-card expiring"><div class="num">${expiring}</div><div class="label">Expiring (30 days)</div></div>
     <div class="dash-card expired"><div class="num">${expired}</div><div class="label">Expired</div></div>
     <div class="dash-card closed"><div class="num">${closed}</div><div class="label">Closed</div></div>
     <div class="dash-card suspended"><div class="num">${suspended}</div><div class="label">Suspended</div></div>
@@ -598,11 +603,11 @@ function renderReminders() {
   }).sort((a,b) => daysLeft(a.expiryDate) - daysLeft(b.expiryDate));
   const area = document.getElementById("reminderArea");
   if (!soon.length) { area.innerHTML = ""; return; }
-  let html = `<div class="reminder-banner"><strong>⚠️ Smart Expiry Reminders</strong> (${soon.length} permit(s)):<br>`;
+  let html = `<div class="reminder-banner"><strong>! Smart Expiry Reminders</strong> (${soon.length} permit(s)):<br>`;
   soon.forEach(p => {
     const d = daysLeft(p.expiryDate);
-    let level = d <= 1 ? "🔴 1 day" : d <= 3 ? "🟠 3 days" : d <= 7 ? "🟡 7 days" : d <= 15 ? "🟡 15 days" : "⚪ 30 days";
-    html += `• ${escape(p.permitNo)} — ${p.platform||"-"} — ${d} day(s) left (${level}) — ${p.expiryDate}<br>`;
+    let level = d <= 1 ? "[!] 1 day" : d <= 3 ? "[!] 3 days" : d <= 7 ? "[~] 7 days" : d <= 15 ? "[~] 15 days" : "[ ] 30 days";
+    html += `- ${escape(p.permitNo)} - ${p.platform||"-"} - ${d} day(s) left (${level}) - ${p.expiryDate}<br>`;
   });
   html += "</div>";
   area.innerHTML = html;
@@ -673,7 +678,7 @@ document.getElementById("permitForm").onsubmit = function(e) {
   const no = document.getElementById("permitNo").value.trim();
   const id = document.getElementById("editId").value || Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   if (!editingId && data.some(p => p.permitNo.toLowerCase() === no.toLowerCase())) {
-    if (!confirm("⚠️ Duplicate Permit Number! A permit with this number already exists. Continue anyway?")) return;
+    if (!confirm("! Duplicate Permit Number! A permit with this number already exists. Continue anyway?")) return;
   }
   const now = new Date().toISOString();
   const existing = data.find(p => p.id === id);
@@ -836,13 +841,16 @@ function showSection(name) {
 // Splash screen - robust hide
 function hideSplash() {
   const splash = document.getElementById("splash");
-  if (splash) splash.classList.add("hide");
+  if (splash) {
+    splash.style.opacity = "0";
+    splash.style.visibility = "hidden";
+    splash.style.pointerEvents = "none";
+    splash.classList.add("hide");
+  }
 }
-document.addEventListener("DOMContentLoaded", () => {
-  setTimeout(hideSplash, 1800);
-});
-// Fallback in case of errors
-setTimeout(hideSplash, 2500);
+document.addEventListener("DOMContentLoaded", () => setTimeout(hideSplash, 1500));
+window.addEventListener("load", () => setTimeout(hideSplash, 500));
+setTimeout(hideSplash, 2000); // hard fallback
 
 
 let currentFilter = "all";
