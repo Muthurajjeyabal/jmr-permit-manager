@@ -13,9 +13,9 @@ body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);mar
 .brand h1{margin:0;font-size:1.4rem}
 .brand .tag{margin:0;color:var(--muted);font-size:.82rem}
 .icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:1.1rem;color:var(--text)}
-.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
-.dash-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
-.dash-card .num{font-size:1.6rem;font-weight:700;color:var(--primary)}
+.dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 12px;text-align:center;min-height:100px;display:flex;flex-direction:column;justify-content:center}
+.dash-card .num{font-size:2.2rem;font-weight:700;color:var(--primary)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}
 .filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .filter-btn{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.82rem}
@@ -44,3 +44,10 @@ th,td{padding:8px;text-align:left;border-bottom:1px solid var(--border)}
   .mobile-menu{display:flex!important}
 }
 .mobile-menu{display:none}
+
+.theme-in-menu { display: none; }
+@media(max-width:800px){
+  .header .icon-btn[onclick="toggleTheme()"] { display: none; }
+  .theme-in-menu { display: block; margin-top: 20px; }
+  .theme-in-menu button { width: 100%; }
+}
