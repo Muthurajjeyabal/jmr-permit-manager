@@ -260,7 +260,7 @@ body.dark .badge-Suspended { background: #4c1d95; color: #c4b5fd; }
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 <div class="layout">
 <div class="sidebar" id="sidebar">
-  <h3>JMR Menu</h3>
+  
   <button class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
   <button class="menu-item" onclick="showSection('add')">➕ Add Permit</button>
   <button class="menu-item" onclick="showSection('calendar')">📅 Calendar</button>
@@ -334,11 +334,22 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{retur
 function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
 function daysLeft(e){if(!e)return null;const t=new Date();t.setHours(0,0,0,0);const d=new Date(e);d.setHours(0,0,0,0);return Math.ceil((d-t)/86400000)}
 function effectiveStatus(p){if(p.status==="Closed"||p.status==="Suspended")return p.status;const d=daysLeft(p.expiryDate);return d!==null&&d<0?"Expired":(p.status||"Active")}
-function toggleMenu(){ if(window.innerWidth<=800){ document.getElementById("sidebar").classList.toggle("open"); document.getElementById("overlay").classList.toggle("show"); } }
+function toggleMenu(){ document.getElementById("sidebar").classList.toggle("open"); document.getElementById("overlay").classList.toggle("show"); }
 function closeMenu(){ if(window.innerWidth<=800){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); } }
 function showSection(n){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("section-"+n).classList.add("active");document.querySelectorAll(".menu-item").forEach(b=>b.classList.remove("active"));event.target.classList.add("active");closeMenu();if(n==="calendar")renderCalendar()}
-function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem("jmrTheme",document.body.classList.contains("dark")?"dark":"light")}
-function setFilter(f,btn){currentFilter=f;document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");renderTable()}
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+  localStorage.setItem("jmrTheme", isDark ? "dark" : "light");
+  const btn = document.querySelector('.icon-btn[onclick="toggleTheme()"]');
+  if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+}
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderTable();
+}
 function renderDashboard(){const d=load();let a=0,e=0,x=0,c=0,s=0;d.forEach(p=>{const st=effectiveStatus(p);if(st==="Closed")c++;else if(st==="Suspended")s++;else if(st==="Expired")x++;else{a++;const dl=daysLeft(p.expiryDate);if(dl!==null&&dl>=0&&dl<=30)e++}});document.getElementById("dashboard").innerHTML=`<div class="dash-card"><div class="num">${d.length}</div><div>Total</div></div><div class="dash-card"><div class="num">${a}</div><div>Active</div></div><div class="dash-card"><div class="num">${e}</div><div>Expiring</div></div><div class="dash-card"><div class="num">${x}</div><div>Expired</div></div><div class="dash-card"><div class="num">${c}</div><div>Closed</div></div><div class="dash-card"><div class="num">${s}</div><div>Suspended</div></div>`}
 function renderTypeChart(){const d=load();const c={};d.forEach(p=>{const t=p.permitType||"Other";c[t]=(c[t]||0)+1});const max=Math.max(...Object.values(c),1);let h="<strong>Permit Types</strong><br>";Object.entries(c).sort((a,b)=>b[1]-a[1]).forEach(([t,n])=>{h+=`<div class="chart-bar"><span style="width:100px">${t}</span><div class="chart-fill" style="width:${n/max*100}%"></div><span>${n}</span></div>`});document.getElementById("typeChart").innerHTML=h}
 function renderTable(){let d=load();const q=(document.getElementById("search").value||"").toLowerCase();if(q)d=d.filter(p=>(p.permitNo||"").toLowerCase().includes(q)||(p.platform||"").toLowerCase().includes(q));if(currentFilter!=="all")d=d.filter(p=>{const s=effectiveStatus(p);if(currentFilter==="expiring"){const dl=daysLeft(p.expiryDate);return s==="Active"&&dl!==null&&dl>=0&&dl<=30}return s===currentFilter});d.sort((a,b)=>(a.expiryDate||"z").localeCompare(b.expiryDate||"z"));const tb=document.getElementById("permitTable");const em=document.getElementById("emptyMsg");if(!d.length){tb.innerHTML="";em.style.display="block";return}em.style.display="none";tb.innerHTML=d.map(p=>`<tr><td><b>${p.permitNo||""}</b></td><td>${p.platform||"-"}</td><td>${p.permitType||"-"}</td><td>${p.expiryDate||"-"}</td><td><span class="badge badge-${effectiveStatus(p)}">${effectiveStatus(p)}</span></td><td><button class="btn btn-secondary" onclick="editPermit('${p.id}')">Edit</button> <button class="btn btn-secondary" onclick="printPermit('${p.id}')">Print</button> <button class="btn btn-danger" onclick="deletePermit('${p.id}')">Del</button></td></tr>`).join("")}
