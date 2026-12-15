@@ -162,6 +162,77 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
   body { background: white; color: black; }
   .card { box-shadow: none; border: 1px solid #ccc; }
 }
+
+/* Menu & Navigation */
+.menu-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.4rem;
+  color: var(--text);
+  transition: transform 0.2s;
+}
+.menu-btn:active { transform: scale(0.95); }
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -280px;
+  width: 260px;
+  height: 100%;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  z-index: 1000;
+  padding: 20px 16px;
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+  overflow-y: auto;
+}
+.sidebar.open { left: 0; }
+
+.sidebar h3 { margin: 0 0 16px; font-size: 1.1rem; }
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.menu-item:hover, .menu-item.active {
+  background: var(--primary);
+  color: white;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+
+.section { display: none; animation: fadeIn 0.35s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -174,6 +245,15 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 </head>
 <body>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="sidebar" id="sidebar">
+  <h3>JMR Menu</h3>
+  <button class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
+  <button class="menu-item" onclick="showSection('add')">➕ Add / Edit Permit</button>
+  <button class="menu-item" onclick="showSection('list')">📋 Permit Register</button>
+  <button class="menu-item" onclick="showSection('tools')">⚙️ Backup & Tools</button>
+</div>
 <div class="container">
   <div class="header">
     <div class="header-left">
@@ -183,14 +263,18 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
         <p class="subtitle">Professional Offline Permit Tracking System</p>
       </div>
     </div>
-    <button class="theme-toggle no-print" onclick="toggleTheme()">Dark / Light</button>
+    <div style="display:flex;gap:10px;align-items:center;">
+    <button class="menu-btn no-print" onclick="toggleMenu()">☰</button>
+    <button class="theme-toggle no-print" onclick="toggleTheme()">🌙</button>
+  </div>
   </div>
 
+  <div id="section-dashboard" class="section active">
   <div id="reminderArea"></div>
-
   <div class="dashboard" id="dashboard"></div>
+</div>
 
-  <div class="card no-print">
+  <div id="section-add" class="section"><div class="card no-print">
     <h2>Add / Edit Permit</h2>
     <form id="permitForm">
       <input type="hidden" id="editId">
@@ -236,9 +320,9 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
         <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
       </div>
     </form>
-  </div>
+  </div></div>
 
-  <div class="card">
+  <div id="section-list" class="section"><div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;" class="no-print">
       <h2 style="margin:0;">Permit Register</h2>
       <div class="btn-row" style="margin:0;">
@@ -273,7 +357,9 @@ body.dark .reminder-banner { background: #451a03; border-color: #d97706; color: 
       </table>
     </div>
     <div id="emptyMsg" style="text-align:center;color:var(--muted);padding:30px;display:none;">No permits yet.</div>
-  </div>
+  </div></div>
+
+  <div id="section-tools" class="section"><div class="card"><h2>Backup & Tools</h2><div class="btn-row"><button class="btn-success" onclick="exportJSON()">Backup JSON</button><button class="btn-success" onclick="exportCSV()">Export CSV</button><button class="btn-secondary" onclick="window.print()">Print Register</button><label class="btn-secondary" style="cursor:pointer;">Restore<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"></label><button class="btn-danger" onclick="clearAll()">Clear All</button></div></div></div>
 </div>
 
 <script>
@@ -531,6 +617,24 @@ function clearAll() {
 function toggleTheme() {
   document.body.classList.toggle("dark");
   localStorage.setItem("jmrTheme", document.body.classList.contains("dark") ? "dark" : "light");
+}
+
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+function closeMenu() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+function showSection(name) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("section-" + name).classList.add("active");
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+  closeMenu();
+  if (name === "list") document.getElementById("search").focus();
 }
 
 // Init
