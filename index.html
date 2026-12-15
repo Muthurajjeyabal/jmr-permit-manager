@@ -291,6 +291,107 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
 
 /* Card spacing */
 .card h2 { margin-bottom: 16px; }
+
+/* Splash Screen */
+.splash {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+.splash.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+.splash img {
+  width: 140px;
+  height: 140px;
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.splash h2 {
+  color: white;
+  margin: 20px 0 6px;
+  font-size: 1.8rem;
+  letter-spacing: 0.5px;
+}
+.splash p {
+  color: #93c5fd;
+  margin: 0;
+  font-size: 0.95rem;
+}
+@keyframes popIn {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Desktop improvements */
+@media (min-width: 1024px) {
+  .container { max-width: 1280px; }
+  .dashboard { grid-template-columns: repeat(6, 1fr); }
+  .form-grid { grid-template-columns: repeat(3, 1fr); }
+  .header { padding: 8px 0; }
+  .logo { width: 72px; height: 72px; }
+  h1 { font-size: 1.9rem; }
+  .card { padding: 24px; }
+}
+@media (min-width: 1400px) {
+  .container { max-width: 1400px; }
+  .form-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Quick Filters */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Simple Chart */
+.chart-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.chart-bar {
+  display: flex;
+  align-items: center;
+  margin: 6px 0;
+  font-size: 0.85rem;
+}
+.chart-label { width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-fill {
+  height: 18px;
+  background: var(--primary);
+  border-radius: 4px;
+  min-width: 4px;
+  transition: width 0.4s;
+}
+.chart-count { margin-left: 8px; font-weight: 600; color: var(--muted); }
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -301,8 +402,15 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
+<div class="splash" id="splash">
+  <img src="icon-512.png" alt="JMR Logo">
+  <h2>JMR Permit Manager</h2>
+  <p>Professional Offline Permit Tracking</p>
+</div>
+
 
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 <div class="sidebar" id="sidebar">
@@ -310,6 +418,7 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
   <button class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
   <button class="menu-item" onclick="showSection('add')">➕ Add / Edit Permit</button>
   <!-- Permit list is now in Dashboard -->
+  <button class="menu-item" onclick="showSection('calendar')">📅 Calendar View</button>
   <button class="menu-item" onclick="showSection('tools')">⚙️ Backup & Tools</button>
 </div>
 <div class="container">
@@ -334,6 +443,15 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
     <div class="search-bar">
       <input type="text" id="search" placeholder="Search Permit No, Platform, Type, Location..." oninput="renderAll()" style="max-width:100%;">
     </div>
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" data-filter="Active" onclick="setFilter('Active', this)">Active</button>
+      <button class="filter-btn" data-filter="expiring" onclick="setFilter('expiring', this)">Expiring Soon</button>
+      <button class="filter-btn" data-filter="Expired" onclick="setFilter('Expired', this)">Expired</button>
+      <button class="filter-btn" data-filter="Closed" onclick="setFilter('Closed', this)">Closed</button>
+      <button class="filter-btn" data-filter="Suspended" onclick="setFilter('Suspended', this)">Suspended</button>
+    </div>
+    <div class="chart-container" id="typeChart"></div>
     <div style="overflow-x:auto;margin-top:10px;">
       <table>
         <thead>
@@ -403,7 +521,19 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
     </form>
   </div></div>
 
-  <div id="section-tools" class="section"><div class="card"><h2>Backup & Tools</h2><div class="btn-row"><button class="btn-success" onclick="exportJSON()">Backup JSON</button><button class="btn-success" onclick="exportCSV()">Export CSV</button><button class="btn-secondary" onclick="window.print()">Print Register</button><label class="btn-secondary" style="cursor:pointer;">Restore<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"></label><button class="btn-danger" onclick="clearAll()">Clear All</button></div></div></div>
+  
+  <div id="section-calendar" class="section">
+    <div class="card">
+      <h2>Calendar View - Expiry Dates</h2>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+        <button class="btn-secondary" onclick="changeMonth(-1)">◀ Prev</button>
+        <strong id="calMonth"></strong>
+        <button class="btn-secondary" onclick="changeMonth(1)">Next ▶</button>
+      </div>
+      <div id="calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;"></div>
+    </div>
+  </div>
+<div id="section-tools" class="section"><div class="card"><h2>Backup & Tools</h2><div class="btn-row"><button class="btn-success" onclick="exportJSON()">Backup JSON</button><button class="btn-success" onclick="exportExcel()">Export Excel</button><button class="btn-secondary" onclick="window.print()">Print Register</button><label class="btn-secondary" style="cursor:pointer;">Import Excel/JSON<input type="file" accept=".xlsx,.xls,.json" style="display:none;" onchange="importFile(event)"></label><button class="btn-danger" onclick="clearAll()">Clear All</button></div></div></div>
 </div>
 
 <script>
@@ -486,6 +616,16 @@ function renderTable() {
     data = data.filter(p => [p.permitNo, p.platform, p.workLocation, p.permitType, p.description, p.equipment]
       .some(v => (v||"").toLowerCase().includes(q)));
   }
+  if (currentFilter !== "all") {
+    data = data.filter(p => {
+      const s = effectiveStatus(p);
+      if (currentFilter === "expiring") {
+        const d = daysLeft(p.expiryDate);
+        return s === "Active" && d !== null && d >= 0 && d <= 30;
+      }
+      return s === currentFilter;
+    });
+  }
   data.sort((a,b) => (a.expiryDate||"z").localeCompare(b.expiryDate||"z"));
   const tbody = document.getElementById("permitTable");
   const empty = document.getElementById("emptyMsg");
@@ -508,7 +648,7 @@ function renderTable() {
       <td>${days}</td>
       <td>${badge(p)}</td>
       <td class="actions no-print">
-        <button class="btn-secondary" onclick="editPermit('${p.id}')">Edit</button>
+        <button class="btn-secondary" onclick="editPermit('${p.id}')">Edit</button> <button class="btn-secondary" onclick="printPermit('${p.id}')">Print</button>
         <button class="btn-warning" onclick="extendPermit('${p.id}')">Extend</button>
         <button class="btn-danger" onclick="deletePermit('${p.id}')">Delete</button>
       </td>
@@ -516,7 +656,7 @@ function renderTable() {
   }).join("");
 }
 
-function renderAll() { renderDashboard(); renderReminders(); renderTable(); }
+function renderAll() { renderDashboard(); renderReminders(); renderTable(); renderTypeChart(); }
 
 function resetForm() {
   document.getElementById("permitForm").reset();
@@ -569,6 +709,8 @@ document.getElementById("permitForm").onsubmit = function(e) {
   save(data);
   resetForm();
   renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
   alert("Saved successfully!");
 };
 
@@ -598,6 +740,8 @@ function extendPermit(id) {
   if (p.status === "Expired" || effectiveStatus(p) === "Expired") p.status = "Active";
   save(data);
   renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
   alert("Permit extended!");
 }
 
@@ -605,6 +749,8 @@ function deletePermit(id) {
   if (!confirm("Delete this permit permanently?")) return;
   save(load().filter(p => p.id !== id));
   renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
 }
 
 function exportJSON() {
@@ -645,6 +791,8 @@ function importJSON(ev) {
       if (!confirm(`Import ${imp.length} permits? Current data will be replaced.`)) return;
       save(imp);
       renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
       alert("Restored successfully!");
     } catch { alert("Invalid file"); }
   };
@@ -656,6 +804,8 @@ function clearAll() {
   if (!confirm("Delete ALL permits? This cannot be undone.")) return;
   save([]);
   renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
 }
 
 function toggleTheme() {
@@ -681,10 +831,226 @@ function showSection(name) {
   if (name === "dashboard") setTimeout(() => document.getElementById("search")?.focus(), 100);
 }
 
+
+// Splash screen
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const splash = document.getElementById("splash");
+    if (splash) splash.classList.add("hide");
+  }, 1600);
+});
+
+
+let currentFilter = "all";
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable();
+}
+
+function renderTypeChart() {
+  const data = load();
+  const counts = {};
+  data.forEach(p => {
+    const t = p.permitType || "Other";
+    counts[t] = (counts[t] || 0) + 1;
+  });
+  const max = Math.max(...Object.values(counts), 1);
+  let html = "<strong>Permit Type Chart</strong><br>";
+  Object.entries(counts).sort((a,b) => b[1]-a[1]).forEach(([type, count]) => {
+    const w = (count / max * 100).toFixed(0);
+    html += `<div class="chart-bar">
+      <div class="chart-label">${escape(type)}</div>
+      <div class="chart-fill" style="width:${w}%"></div>
+      <div class="chart-count">${count}</div>
+    </div>`;
+  });
+  document.getElementById("typeChart").innerHTML = html || "<em>No data</em>";
+}
+
+function printPermit(id) {
+  const p = load().find(x => x.id === id);
+  if (!p) return;
+  const win = window.open("", "_blank");
+  win.document.write(`
+    <html><head><title>Permit ${p.permitNo}</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 30px; }
+      h1 { color: #1e40af; }
+      table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+      td { padding: 8px; border-bottom: 1px solid #ddd; }
+      .label { font-weight: bold; width: 180px; }
+    </style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head><body>
+    <h1>JMR Permit Manager</h1>
+    <h2>Permit: ${p.permitNo}</h2>
+    <table>
+      <tr><td class="label">Platform</td><td>${p.platform || "-"}</td></tr>
+      <tr><td class="label">Work Location</td><td>${p.workLocation || "-"}</td></tr>
+      <tr><td class="label">Type</td><td>${p.permitType || "-"}</td></tr>
+      <tr><td class="label">Shift</td><td>${p.shift || "-"}</td></tr>
+      <tr><td class="label">Issue Date</td><td>${p.issueDate || "-"}</td></tr>
+      <tr><td class="label">Expiry Date</td><td>${p.expiryDate || "-"}</td></tr>
+      <tr><td class="label">Issuer</td><td>${p.issuer || "-"}</td></tr>
+      <tr><td class="label">Receiver</td><td>${p.receiver || "-"}</td></tr>
+      <tr><td class="label">Supervisor</td><td>${p.supervisor || "-"}</td></tr>
+      <tr><td class="label">Equipment</td><td>${p.equipment || "-"}</td></tr>
+      <tr><td class="label">Status</td><td>${effectiveStatus(p)}</td></tr>
+      <tr><td class="label">Description</td><td>${p.description || "-"}</td></tr>
+      <tr><td class="label">Notes</td><td>${p.notes || "-"}</td></tr>
+    </table>
+    <p style="margin-top:40px;color:#666;">Printed from JMR Permit Manager</p>
+    </body></html>
+  `);
+  win.document.close();
+  win.print();
+}
+
+
+let calDate = new Date();
+
+function exportExcel() {
+  const data = load();
+  if (!data.length) { alert("No data"); return; }
+  const ws = XLSX.utils.json_to_sheet(data.map(p => ({
+    "Permit No": p.permitNo,
+    "Platform": p.platform,
+    "Work Location": p.workLocation,
+    "Type": p.permitType,
+    "Shift": p.shift,
+    "Issue Date": p.issueDate,
+    "Expiry Date": p.expiryDate,
+    "Issuer": p.issuer,
+    "Receiver": p.receiver,
+    "Supervisor": p.supervisor,
+    "Equipment": p.equipment,
+    "Department": p.department,
+    "Contact": p.contact,
+    "Risk Ref": p.riskRef,
+    "JSA Ref": p.jsaRef,
+    "Status": effectiveStatus(p),
+    "Description": p.description,
+    "Notes": p.notes
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Permits");
+  XLSX.writeFile(wb, `jmr-permits-${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+function importFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      if (file.name.endsWith(".json")) {
+        const imp = JSON.parse(e.target.result);
+        if (!Array.isArray(imp)) throw 0;
+        if (!confirm(`Import ${imp.length} permits from JSON?`)) return;
+        save(imp);
+      } else {
+        const wb = XLSX.read(e.target.result, {type: "binary"});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws);
+        const permits = rows.map(r => ({
+          id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+          permitNo: r["Permit No"] || r.permitNo || "",
+          platform: r.Platform || "",
+          workLocation: r["Work Location"] || "",
+          permitType: r.Type || "General",
+          shift: r.Shift || "Day",
+          issueDate: r["Issue Date"] || "",
+          expiryDate: r["Expiry Date"] || "",
+          issuer: r.Issuer || "",
+          receiver: r.Receiver || "",
+          supervisor: r.Supervisor || "",
+          equipment: r.Equipment || "",
+          department: r.Department || "",
+          contact: r.Contact || "",
+          riskRef: r["Risk Ref"] || "",
+          jsaRef: r["JSA Ref"] || "",
+          status: r.Status || "Active",
+          description: r.Description || "",
+          notes: r.Notes || "",
+          created: new Date().toISOString(),
+          updated: new Date().toISOString(),
+          history: []
+        }));
+        if (!confirm(`Import ${permits.length} permits from Excel?`)) return;
+        save(permits);
+      }
+      renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
+      alert("Imported successfully!");
+    } catch(err) { alert("Import failed: " + err); }
+  };
+  if (file.name.endsWith(".json")) reader.readAsText(file);
+  else reader.readAsBinaryString(file);
+  ev.target.value = "";
+}
+
+function changeMonth(delta) {
+  calDate.setMonth(calDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  document.getElementById("calMonth").textContent = calDate.toLocaleString("default", {month:"long", year:"numeric"});
+  const first = new Date(year, month, 1).getDay();
+  const days = new Date(year, month+1, 0).getDate();
+  const data = load();
+  const expMap = {};
+  data.forEach(p => {
+    if (!p.expiryDate) return;
+    const d = new Date(p.expiryDate);
+    if (d.getFullYear()===year && d.getMonth()===month) {
+      const day = d.getDate();
+      if (!expMap[day]) expMap[day] = [];
+      expMap[day].push(p.permitNo);
+    }
+  });
+  let html = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div style="font-weight:600;padding:6px;">${d}</div>`).join("");
+  for (let i=0; i<first; i++) html += "<div></div>";
+  for (let d=1; d<=days; d++) {
+    const has = expMap[d];
+    const bg = has ? "background:#fef3c7;border-radius:6px;" : "";
+    const title = has ? has.join(", ") : "";
+    html += `<div style="padding:8px;${bg}" title="${title}">${d}${has?`<br><small style="color:#d97706;">${has.length}</small>`:""}</div>`;
+  }
+  document.getElementById("calendar").innerHTML = html;
+}
+
+function checkNotifications() {
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+    return;
+  }
+  const data = load();
+  const soon = data.filter(p => {
+    if (["Closed","Suspended"].includes(p.status)) return false;
+    const d = daysLeft(p.expiryDate);
+    return d !== null && d >= 0 && d <= 7;
+  });
+  if (soon.length) {
+    new Notification("JMR Permit Reminder", {
+      body: `${soon.length} permit(s) expiring within 7 days`,
+      icon: "icon-192.png"
+    });
+  }
+}
+
 // Init
 if (localStorage.getItem("jmrTheme") === "dark") document.body.classList.add("dark");
 document.getElementById("issueDate").valueAsDate = new Date();
 renderAll();
+renderCalendar();
+setTimeout(checkNotifications, 2000);
 </script>
 
 <script>
