@@ -7,284 +7,32 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e40af">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="JMR Permit">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-:root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --primary: #1e40af;
-  --primary-light: #3b82f6;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --success: #059669;
-  --warning: #d97706;
-  --danger: #dc2626;
-}
-body.dark {
-  --bg: #0b1120;
-  --card: #1e293b;
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --border: #334155;
-  --primary: #3b82f6;
-}
-* { box-sizing: border-box; }
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  margin: 0;
-  min-height: 100vh;
-}
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
-.sidebar {
-  width: 240px;
-  background: var(--card);
-  border-right: 1px solid var(--border);
-  padding: 20px 12px;
-  flex-shrink: 0;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-}
-.sidebar h3 {
-  margin: 0 0 16px 12px;
-  font-size: 1.1rem;
-  color: var(--primary);
-}
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  padding: 12px 14px;
-  margin: 4px 0;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-.menu-item:hover { background: var(--border); }
-.menu-item.active { background: var(--primary); color: white; }
-.main {
-  flex: 1;
-  padding: 16px 20px;
-  overflow-x: auto;
-}
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  object-fit: cover;
-}
-.brand h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-}
-.brand .tag {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.header-actions { display: flex; gap: 8px; }
-.icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  font-size: 1.15rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-}
-.icon-btn:hover { background: var(--border); }
-.dashboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.dash-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 12px;
-  text-align: center;
-}
-.dash-card .num {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-.dash-card div:last-child {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 16px;
-}
-.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-.filter-btn {
-  padding: 7px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.filter-btn.active, .filter-btn:hover {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-}
-input, select, textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.95rem;
-}
-.btn {
-  padding: 9px 16px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.btn-primary { background: var(--primary); color: white; }
-.btn-success { background: var(--success); color: white; }
-.btn-danger { background: var(--danger); color: white; }
-.btn-secondary { background: var(--border); color: var(--text); }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-.badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-.badge-Active { background: #d1fae5; color: #065f46; }
-.badge-Expired { background: #fee2e2; color: #991b1b; }
-.badge-Closed { background: #e5e7eb; color: #374151; }
-.badge-Suspended { background: #ede9fe; color: #5b21b6; }
-body.dark .badge-Active { background: #064e3b; color: #6ee7b7; }
-body.dark .badge-Expired { background: #7f1d1d; color: #fca5a5; }
-body.dark .badge-Closed { background: #374151; color: #d1d5db; }
-body.dark .badge-Suspended { background: #4c1d95; color: #c4b5fd; }
-.section { display: none; }
-.section.active { display: block; }
-.splash {
-  position: fixed; inset: 0;
-  background: linear-gradient(135deg, #0f172a, #1e3a8a);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  z-index: 9999;
-  animation: fade 2s ease forwards;
-}
-@keyframes fade {
-  0% { opacity: 1; }
-  65% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; pointer-events: none; }
-}
-.splash img { width: 110px; height: 110px; border-radius: 22px; }
-.splash h2 { color: white; margin: 16px 0 4px; font-size: 1.7rem; }
-.splash p { color: #93c5fd; margin: 0; }
-.chart-bar { display: flex; align-items: center; margin: 6px 0; font-size: 0.85rem; }
-.chart-fill { height: 14px; background: var(--primary); border-radius: 4px; margin: 0 10px; min-width: 4px; }
-.mobile-menu-btn { display: none; }
-.overlay { display: none; }
-
-@media (max-width: 800px) {
-  .layout { flex-direction: column; }
-  .sidebar {
-    position: fixed;
-    left: -260px;
-    top: 0;
-    height: 100vh;
-    z-index: 1000;
-    transition: left 0.3s;
-    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
-  }
-  .sidebar.open { left: 0; }
-  .mobile-menu-btn { display: flex; }
-  .overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 999;
-  }
-  .main { padding: 12px; }
-}
-</style>
 </head>
 <body>
-<div class="splash"><img src="icon-512.png" alt="JMR"><h2>Permit Manager</h2><p>by JMR Apps</p></div>
-<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="splash"><img src="icon-512.png"><h2>Permit Manager</h2><p>by JMR Apps</p></div>
 <div class="layout">
 <div class="sidebar" id="sidebar">
-  
-  <button class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
-  <button class="menu-item" onclick="showSection('add')">➕ Add Permit</button>
-  <button class="menu-item" onclick="showSection('calendar')">📅 Calendar</button>
-  <button class="menu-item" onclick="showSection('tools')">⚙️ Backup & Tools</button>
+  <button class="menu-item active" onclick="showSection('dashboard')">Dashboard</button>
+  <button class="menu-item" onclick="showSection('add')">Add Permit</button>
+  <button class="menu-item" onclick="showSection('calendar')">Calendar</button>
+  <button class="menu-item" onclick="showSection('tools')">Backup & Tools</button>
 </div>
 <div class="main">
   <div class="header">
-    <div class="brand">
-      <img class="logo" src="icon-192.png" alt="JMR">
-      <div>
-        <h1>JMR Permit Manager</h1>
-        <div class="tag">by JMR Apps</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="icon-btn mobile-menu-btn" onclick="toggleMenu()">☰</button>
+    <div class="brand"><img class="logo" src="icon-192.png"><div><h1>JMR Permit Manager</h1><div class="tag">by JMR Apps</div></div></div>
+    <div>
+      <button class="icon-btn mobile-menu" onclick="toggleMenu()">☰</button>
       <button class="icon-btn" onclick="toggleTheme()">🌙</button>
     </div>
   </div>
   <div id="section-dashboard" class="section active">
-    <div id="reminderArea"></div>
     <div class="dashboard" id="dashboard"></div>
     <div class="card">
-      <input type="text" id="search" placeholder="Search..." oninput="renderTable()">
+      <input id="search" placeholder="Search..." oninput="renderTable()">
       <div class="filter-bar">
         <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
         <button class="filter-btn" onclick="setFilter('Active',this)">Active</button>
@@ -293,325 +41,40 @@ body.dark .badge-Suspended { background: #4c1d95; color: #c4b5fd; }
         <button class="filter-btn" onclick="setFilter('Closed',this)">Closed</button>
         <button class="filter-btn" onclick="setFilter('Suspended',this)">Suspended</button>
       </div>
-      <div id="typeChart" style="margin:10px 0"></div>
+      <div id="typeChart"></div>
       <div style="overflow-x:auto"><table><thead><tr><th>Permit No</th><th>Platform</th><th>Type</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody id="permitTable"></tbody></table></div>
       <div id="emptyMsg" style="text-align:center;color:var(--muted);padding:20px;display:none">No permits yet.</div>
     </div>
   </div>
   <div id="section-add" class="section"><div class="card"><h2>Add / Edit Permit</h2>
-    <form id="permitForm"><input type="hidden" id="editId">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+    <form id="permitForm">
+      <input type="hidden" id="editId">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
         <div><label>Permit Number *</label><input id="permitNo" required></div>
         <div><label>Platform</label><input id="platform"></div>
         <div><label>Type</label><select id="permitType"><option>General</option><option>Hot Work</option><option>Cold Work</option><option>Electrical</option><option>Confined Space</option><option>Work at Height</option><option>Other</option></select></div>
         <div><label>Shift</label><select id="shift"><option>Day</option><option>Night</option><option>Both</option></select></div>
         <div><label>Issue Date</label><input type="date" id="issueDate"></div>
         <div><label>Expiry Date *</label><input type="date" id="expiryDate" required></div>
-        <div><label>Issuer</label><input id="issuer"></div>
-        <div><label>Receiver</label><input id="receiver"></div>
         <div><label>Status</label><select id="status"><option>Active</option><option>Suspended</option><option>Closed</option></select></div>
       </div>
-      <div style="margin-top:10px"><label>Description</label><textarea id="description"></textarea></div>
+      <div style="margin-top:8px"><label>Description</label><textarea id="description"></textarea></div>
       <div style="margin-top:10px"><button type="submit" class="btn btn-primary">Save</button> <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button></div>
     </form>
   </div></div>
   <div id="section-calendar" class="section"><div class="card"><h2>Calendar</h2>
-    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><button class="btn btn-secondary" onclick="changeMonth(-1)">Prev</button><strong id="calMonth"></strong><button class="btn btn-secondary" onclick="changeMonth(1)">Next</button></div>
-    <div id="calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+    <div style="margin-bottom:8px"><button class="btn btn-secondary" onclick="changeMonth(-1)">Prev</button> <strong id="calMonth"></strong> <button class="btn btn-secondary" onclick="changeMonth(1)">Next</button></div>
+    <div id="calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center"></div>
   </div></div>
   <div id="section-tools" class="section"><div class="card"><h2>Backup & Tools</h2>
     <button class="btn btn-success" onclick="exportJSON()">Backup JSON</button>
     <button class="btn btn-success" onclick="exportExcel()">Export Excel</button>
-    <label class="btn btn-secondary" style="cursor:pointer">Import<input type="file" accept=".json,.xlsx" style="display:none" onchange="importFile(event)"></label>
+    <label class="btn btn-secondary">Import<input type="file" accept=".json,.xlsx" style="display:none" onchange="importFile(event)"></label>
     <button class="btn btn-danger" onclick="clearAll()">Clear All</button>
   </div></div>
 </div>
 </div>
-<script>
-const KEY="jmrPermit_v3";
-let currentFilter="all", editingId=null, calDate=new Date();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
-function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
-function daysLeft(e){if(!e)return null;const t=new Date();t.setHours(0,0,0,0);const d=new Date(e);d.setHours(0,0,0,0);return Math.ceil((d-t)/86400000)}
-function effectiveStatus(p){if(p.status==="Closed"||p.status==="Suspended")return p.status;const d=daysLeft(p.expiryDate);return d!==null&&d<0?"Expired":(p.status||"Active")}
-function toggleMenu(){ document.getElementById("sidebar").classList.toggle("open"); document.getElementById("overlay").classList.toggle("show"); }
-function closeMenu(){ if(window.innerWidth<=800){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); } }
-function showSection(n){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("section-"+n).classList.add("active");document.querySelectorAll(".menu-item").forEach(b=>b.classList.remove("active"));event.target.classList.add("active");closeMenu();if(n==="calendar")renderCalendar()}
-function toggleTheme() {
-  document.body.classList.toggle("dark");
-  const isDark = document.body.classList.contains("dark");
-  localStorage.setItem("jmrTheme", isDark ? "dark" : "light");
-  const btn = document.querySelector('.icon-btn[onclick="toggleTheme()"]');
-  if (btn) btn.textContent = isDark ? "☀️" : "🌙";
-}
-function setFilter(f, btn) {
-  currentFilter = f;
-  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  renderTable();
-}
-function renderDashboard(){const d=load();let a=0,e=0,x=0,c=0,s=0;d.forEach(p=>{const st=effectiveStatus(p);if(st==="Closed")c++;else if(st==="Suspended")s++;else if(st==="Expired")x++;else{a++;const dl=daysLeft(p.expiryDate);if(dl!==null&&dl>=0&&dl<=30)e++}});document.getElementById("dashboard").innerHTML=`<div class="dash-card"><div class="num">${d.length}</div><div>Total</div></div><div class="dash-card"><div class="num">${a}</div><div>Active</div></div><div class="dash-card"><div class="num">${e}</div><div>Expiring</div></div><div class="dash-card"><div class="num">${x}</div><div>Expired</div></div><div class="dash-card"><div class="num">${c}</div><div>Closed</div></div><div class="dash-card"><div class="num">${s}</div><div>Suspended</div></div>`}
-function renderTypeChart(){const d=load();const c={};d.forEach(p=>{const t=p.permitType||"Other";c[t]=(c[t]||0)+1});const max=Math.max(...Object.values(c),1);let h="<strong>Permit Types</strong><br>";Object.entries(c).sort((a,b)=>b[1]-a[1]).forEach(([t,n])=>{h+=`<div class="chart-bar"><span style="width:100px">${t}</span><div class="chart-fill" style="width:${n/max*100}%"></div><span>${n}</span></div>`});document.getElementById("typeChart").innerHTML=h}
-function renderTable(){let d=load();const q=(document.getElementById("search").value||"").toLowerCase();if(q)d=d.filter(p=>(p.permitNo||"").toLowerCase().includes(q)||(p.platform||"").toLowerCase().includes(q));if(currentFilter!=="all")d=d.filter(p=>{const s=effectiveStatus(p);if(currentFilter==="expiring"){const dl=daysLeft(p.expiryDate);return s==="Active"&&dl!==null&&dl>=0&&dl<=30}return s===currentFilter});d.sort((a,b)=>(a.expiryDate||"z").localeCompare(b.expiryDate||"z"));const tb=document.getElementById("permitTable");const em=document.getElementById("emptyMsg");if(!d.length){tb.innerHTML="";em.style.display="block";return}em.style.display="none";tb.innerHTML=d.map(p=>`<tr><td><b>${p.permitNo||""}</b></td><td>${p.platform||"-"}</td><td>${p.permitType||"-"}</td><td>${p.expiryDate||"-"}</td><td><span class="badge badge-${effectiveStatus(p)}">${effectiveStatus(p)}</span></td><td><button class="btn btn-secondary" onclick="editPermit('${p.id}')">Edit</button> <button class="btn btn-secondary" onclick="printPermit('${p.id}')">Print</button> <button class="btn btn-danger" onclick="deletePermit('${p.id}')">Del</button></td></tr>`).join("")}
-function renderAll(){renderDashboard();renderTypeChart();renderTable()}
-function resetForm(){document.getElementById("permitForm").reset();document.getElementById("editId").value="";editingId=null;document.getElementById("issueDate").valueAsDate=new Date()}
-document.getElementById("permitForm").onsubmit=function(e){e.preventDefault();const d=load();const no=document.getElementById("permitNo").value.trim();const id=document.getElementById("editId").value||Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!editingId&&d.some(p=>p.permitNo.toLowerCase()===no.toLowerCase())&&!confirm("Duplicate number. Continue?"))return;const now=new Date().toISOString();const p={id,permitNo:no,platform:document.getElementById("platform").value.trim(),permitType:document.getElementById("permitType").value,shift:document.getElementById("shift").value,issueDate:document.getElementById("issueDate").value,expiryDate:document.getElementById("expiryDate").value,issuer:document.getElementById("issuer").value.trim(),receiver:document.getElementById("receiver").value.trim(),status:document.getElementById("status").value,description:document.getElementById("description").value.trim(),created:now,updated:now};const i=d.findIndex(x=>x.id===id);if(i>=0)d[i]=p;else d.push(p);save(d);resetForm();renderAll();showSection("dashboard");alert("Saved")}
-function editPermit(id){const p=load().find(x=>x.id===id);if(!p)return;editingId=id;document.getElementById("editId").value=id;["permitNo","platform","permitType","shift","issueDate","expiryDate","issuer","receiver","status","description"].forEach(f=>{const el=document.getElementById(f);if(el)el.value=p[f]||""});showSection("add")}
-function deletePermit(id){if(!confirm("Delete?"))return;save(load().filter(p=>p.id!==id));renderAll()}
-function printPermit(id){const p=load().find(x=>x.id===id);if(!p)return;const w=window.open("");w.document.write("<html><head><title>Permit</title><style>
-:root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --primary: #1e40af;
-  --primary-light: #3b82f6;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --success: #059669;
-  --warning: #d97706;
-  --danger: #dc2626;
-}
-body.dark {
-  --bg: #0b1120;
-  --card: #1e293b;
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --border: #334155;
-  --primary: #3b82f6;
-}
-* { box-sizing: border-box; }
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  margin: 0;
-  min-height: 100vh;
-}
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
-.sidebar {
-  width: 240px;
-  background: var(--card);
-  border-right: 1px solid var(--border);
-  padding: 20px 12px;
-  flex-shrink: 0;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-}
-.sidebar h3 {
-  margin: 0 0 16px 12px;
-  font-size: 1.1rem;
-  color: var(--primary);
-}
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  padding: 12px 14px;
-  margin: 4px 0;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-.menu-item:hover { background: var(--border); }
-.menu-item.active { background: var(--primary); color: white; }
-.main {
-  flex: 1;
-  padding: 16px 20px;
-  overflow-x: auto;
-}
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  object-fit: cover;
-}
-.brand h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-}
-.brand .tag {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.header-actions { display: flex; gap: 8px; }
-.icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  font-size: 1.15rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-}
-.icon-btn:hover { background: var(--border); }
-.dashboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.dash-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 12px;
-  text-align: center;
-}
-.dash-card .num {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-.dash-card div:last-child {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 16px;
-}
-.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-.filter-btn {
-  padding: 7px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.filter-btn.active, .filter-btn:hover {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-}
-input, select, textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.95rem;
-}
-.btn {
-  padding: 9px 16px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.btn-primary { background: var(--primary); color: white; }
-.btn-success { background: var(--success); color: white; }
-.btn-danger { background: var(--danger); color: white; }
-.btn-secondary { background: var(--border); color: var(--text); }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-.badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-.badge-Active { background: #d1fae5; color: #065f46; }
-.badge-Expired { background: #fee2e2; color: #991b1b; }
-.badge-Closed { background: #e5e7eb; color: #374151; }
-.badge-Suspended { background: #ede9fe; color: #5b21b6; }
-body.dark .badge-Active { background: #064e3b; color: #6ee7b7; }
-body.dark .badge-Expired { background: #7f1d1d; color: #fca5a5; }
-body.dark .badge-Closed { background: #374151; color: #d1d5db; }
-body.dark .badge-Suspended { background: #4c1d95; color: #c4b5fd; }
-.section { display: none; }
-.section.active { display: block; }
-.splash {
-  position: fixed; inset: 0;
-  background: linear-gradient(135deg, #0f172a, #1e3a8a);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  z-index: 9999;
-  animation: fade 2s ease forwards;
-}
-@keyframes fade {
-  0% { opacity: 1; }
-  65% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; pointer-events: none; }
-}
-.splash img { width: 110px; height: 110px; border-radius: 22px; }
-.splash h2 { color: white; margin: 16px 0 4px; font-size: 1.7rem; }
-.splash p { color: #93c5fd; margin: 0; }
-.chart-bar { display: flex; align-items: center; margin: 6px 0; font-size: 0.85rem; }
-.chart-fill { height: 14px; background: var(--primary); border-radius: 4px; margin: 0 10px; min-width: 4px; }
-.mobile-menu-btn { display: none; }
-.overlay { display: none; }
-
-@media (max-width: 800px) {
-  .layout { flex-direction: column; }
-  .sidebar {
-    position: fixed;
-    left: -260px;
-    top: 0;
-    height: 100vh;
-    z-index: 1000;
-    transition: left 0.3s;
-    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
-  }
-  .sidebar.open { left: 0; }
-  .mobile-menu-btn { display: flex; }
-  .overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 999;
-  }
-  .main { padding: 12px; }
-}
-</style></head><body><h1>JMR Permit</h1><h2>"+ (p.permitNo||"") +"</h2><table><tr><td>Platform</td><td>"+(p.platform||"-")+"</td></tr><tr><td>Type</td><td>"+(p.permitType||"-")+"</td></tr><tr><td>Expiry</td><td>"+(p.expiryDate||"-")+"</td></tr><tr><td>Status</td><td>"+effectiveStatus(p)+"</td></tr><tr><td>Description</td><td>"+(p.description||"-")+"</td></tr></table></body></html>");w.document.close();w.print()}
-function exportJSON(){const b=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="jmr-backup.json";a.click()}
-function exportExcel(){if(typeof XLSX==="undefined"){alert("Excel library not loaded");return}const d=load();if(!d.length){alert("No data");return}const ws=XLSX.utils.json_to_sheet(d);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Permits");XLSX.writeFile(wb,"jmr-permits.xlsx")}
-function importFile(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{if(f.name.endsWith(".json")){const j=JSON.parse(e.target.result);if(Array.isArray(j)&&confirm("Import "+j.length+"?"))save(j)}else if(typeof XLSX!=="undefined"){const wb=XLSX.read(e.target.result,{type:"binary"});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);const ps=rows.map(row=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),permitNo:row["Permit No"]||row.permitNo||"",platform:row.Platform||"",permitType:row.Type||"General",expiryDate:row["Expiry Date"]||"",status:row.Status||"Active",description:row.Description||"",created:new Date().toISOString()}));if(confirm("Import "+ps.length+" from Excel?"))save(ps)}renderAll();alert("Imported")}catch(err){alert("Failed")}};if(f.name.endsWith(".json"))r.readAsText(f);else r.readAsBinaryString(f);ev.target.value=""}
-function clearAll(){if(confirm("Delete all?")){save([]);renderAll()}}
-function changeMonth(d){calDate.setMonth(calDate.getMonth()+d);renderCalendar()}
-function renderCalendar(){const y=calDate.getFullYear(),m=calDate.getMonth();document.getElementById("calMonth").textContent=calDate.toLocaleString("default",{month:"long",year:"numeric"});const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();const data=load();const map={};data.forEach(p=>{if(!p.expiryDate)return;const dt=new Date(p.expiryDate);if(dt.getFullYear()===y&&dt.getMonth()===m){const day=dt.getDate();map[day]=(map[day]||0)+1}});let h=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>"<div style='font-weight:600'>"+d+"</div>").join("");for(let i=0;i<first;i++)h+="<div></div>";for(let d=1;d<=days;d++){const c=map[d];h+="<div style='padding:8px;"+(c?"background:#fef3c7;border-radius:6px":"")+"'>"+d+(c?"<br><small>"+c+"</small>":"")+"</div>"}document.getElementById("calendar").innerHTML=h}
-if(localStorage.getItem("jmrTheme")==="dark")document.body.classList.add("dark");
-document.getElementById("issueDate").valueAsDate=new Date();
-renderAll();
-setTimeout(()=>{if("Notification" in window && Notification.permission==="default")Notification.requestPermission()},1000);
-</script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
+<script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
 </body>
 </html>
