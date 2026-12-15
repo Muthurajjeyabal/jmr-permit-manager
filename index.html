@@ -307,6 +307,7 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
 .splash.hide {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 .splash img {
   width: 140px;
@@ -407,8 +408,8 @@ body.dark label.btn-secondary { background: #334155; color: #f1f5f9; }
 <body>
 <div class="splash" id="splash">
   <img src="icon-512.png" alt="JMR Logo">
-  <h2>JMR Permit Manager</h2>
-  <p>Professional Offline Permit Tracking</p>
+  <h2>Permit Manager</h2>
+  <p>by JMR Apps</p>
 </div>
 
 
@@ -832,13 +833,16 @@ function showSection(name) {
 }
 
 
-// Splash screen
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    const splash = document.getElementById("splash");
-    if (splash) splash.classList.add("hide");
-  }, 1600);
+// Splash screen - robust hide
+function hideSplash() {
+  const splash = document.getElementById("splash");
+  if (splash) splash.classList.add("hide");
+}
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(hideSplash, 1800);
 });
+// Fallback in case of errors
+setTimeout(hideSplash, 2500);
 
 
 let currentFilter = "all";
