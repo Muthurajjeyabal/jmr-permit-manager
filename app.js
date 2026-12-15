@@ -25,7 +25,11 @@ function showSection(n) {
 }
 function toggleTheme() {
   document.body.classList.toggle("dark");
-  localStorage.setItem("jmrTheme", document.body.classList.contains("dark") ? "dark" : "light");
+  const isDark = document.body.classList.contains("dark");
+  localStorage.setItem("jmrTheme", isDark ? "dark" : "light");
+  document.querySelectorAll('[onclick="toggleTheme()"]').forEach(btn => {
+    btn.textContent = isDark ? "☀️" : "🌙";
+  });
 }
 function setFilter(f, btn) {
   currentFilter = f;
@@ -54,7 +58,7 @@ function renderDashboard() {
 function renderTable() {
   let d = load();
   const q = (document.getElementById("search").value || "").toLowerCase();
-  if (q) d = d.filter(p => (p.permitNo || "").toLowerCase().includes(q) || (p.platform || "").toLowerCase().includes(q));
+  if (q) d = d.filter(p => [p.permitNo, p.platform, p.permitType, p.description, p.shift].some(v => (v||"").toLowerCase().includes(q)));
   if (currentFilter !== "all") {
     d = d.filter(p => {
       const s = effectiveStatus(p);
@@ -70,7 +74,7 @@ function renderTable() {
   if (!d.length) { tb.innerHTML = ""; em.style.display = "block"; return; }
   em.style.display = "none";
   tb.innerHTML = d.map(p =>
-    `<tr><td><b>${p.permitNo || ""}</b></td><td>${p.platform || "-"}</td><td>${p.permitType || "-"}</td><td>${p.expiryDate || "-"}</td>` +
+    `<tr><td><b>${p.permitNo || ""}</b></td><td>${p.platform || "-"}</td><td>${p.permitType || "-"}</td><td>${p.issueDate || "-"}</td><td>${p.expiryDate || "-"}</td>` +
     `<td><span class="badge badge-${effectiveStatus(p)}">${effectiveStatus(p)}</span></td>` +
     `<td><button class="btn btn-secondary" onclick="editPermit('${p.id}')">Edit</button> <button class="btn btn-danger" onclick="deletePermit('${p.id}')">Del</button></td></tr>`
   ).join("");
