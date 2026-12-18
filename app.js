@@ -45,7 +45,7 @@ function renderDashboard() {
     if (st === "Closed") c++;
     else if (st === "Suspended") s++;
     else if (st === "Expired") x++;
-    else { a++; const dl = daysLeft(p.expiryDate); if (dl !== null && dl >= 0 && dl <= 30) e++; }
+    else { a++; const dl = daysLeft(p.expiryDate); if (dl !== null && dl >= 0 && dl <= 3) e++; }
   });
   document.getElementById("dashboard").innerHTML =
     `<div class="dash-card"><div class="num">${d.length}</div><div>Total</div></div>` +
@@ -58,13 +58,13 @@ function renderDashboard() {
 function renderTable() {
   let d = load();
   const q = (document.getElementById("search").value || "").toLowerCase();
-  if (q) d = d.filter(p => [p.permitNo, p.platform, p.permitType, p.description, p.shift].some(v => (v||"").toLowerCase().includes(q)));
+  if (q) d = d.filter(p => [p.permitNo, p.workpackNo, p.platform, p.permitType, p.description, p.shift].some(v => (v||"").toLowerCase().includes(q)));
   if (currentFilter !== "all") {
     d = d.filter(p => {
       const s = effectiveStatus(p);
       if (currentFilter === "expiring") {
         const dl = daysLeft(p.expiryDate);
-        return s === "Active" && dl !== null && dl >= 0 && dl <= 30;
+        return s === "Active" && dl !== null && dl >= 0 && dl <= 3;
       }
       return s === currentFilter;
     });
@@ -74,7 +74,7 @@ function renderTable() {
   if (!d.length) { tb.innerHTML = ""; em.style.display = "block"; return; }
   em.style.display = "none";
   tb.innerHTML = d.map(p =>
-    `<tr><td><b>${p.permitNo || ""}</b></td><td>${p.platform || "-"}</td><td>${p.permitType || "-"}</td><td>${p.issueDate || "-"}</td><td>${p.expiryDate || "-"}</td>` +
+    `<tr><td><b>${p.permitNo || ""}</b></td><td>${p.workpackNo || "-"}</td><td>${p.platform || "-"}</td><td>${p.permitType || "-"}</td><td>${p.issueDate || "-"}</td><td>${p.expiryDate || "-"}</td><td>${(p.description || "").slice(0,40)}${(p.description||"").length>40?"...":""}</td>` +
     `<td><span class="badge badge-${effectiveStatus(p)}">${effectiveStatus(p)}</span></td>` +
     `<td><button class="btn btn-secondary" onclick="editPermit('${p.id}')">Edit</button> <button class="btn btn-danger" onclick="deletePermit('${p.id}')">Del</button></td></tr>`
   ).join("");
@@ -94,6 +94,7 @@ document.getElementById("permitForm").onsubmit = function(e) {
   const now = new Date().toISOString();
   const p = {
     id, permitNo: no,
+    workpackNo: document.getElementById("workpackNo").value.trim(),
     platform: document.getElementById("platform").value.trim(),
     permitType: document.getElementById("permitType").value,
     shift: document.getElementById("shift").value,
@@ -112,7 +113,7 @@ function editPermit(id) {
   if (!p) return;
   editingId = id;
   document.getElementById("editId").value = id;
-  ["permitNo","platform","permitType","shift","issueDate","expiryDate","status","description"].forEach(f => {
+  ["permitNo","workpackNo","platform","permitType","shift","issueDate","expiryDate","status","description"].forEach(f => {
     const el = document.getElementById(f);
     if (el) el.value = p[f] || "";
   });
@@ -199,3 +200,8 @@ function renderCalendar() {
 if (localStorage.getItem("jmrTheme") === "dark") document.body.classList.add("dark");
 document.getElementById("issueDate").valueAsDate = new Date();
 renderAll();
+
+// Request notification permission (especially useful on iPhone PWA)
+if ("Notification" in window && Notification.permission === "default") {
+  setTimeout(() => Notification.requestPermission(), 1500);
+}
