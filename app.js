@@ -135,7 +135,20 @@ function exportExcel() {
   if (typeof XLSX === "undefined") { alert("Excel library not loaded"); return; }
   const d = load();
   if (!d.length) { alert("No data"); return; }
-  const ws = XLSX.utils.json_to_sheet(d);
+  const exportData = d.map(p => ({
+    "Permit No": p.permitNo || "",
+    "Workpack": p.workpackNo || "",
+    "Platform": p.platform || "",
+    "Type": p.permitType || "",
+    "Shift": p.shift || "",
+    "Issue Date": p.issueDate || "",
+    "Expiry Date": p.expiryDate || "",
+    "Status": p.status || "",
+    "Description": p.description || "",
+    "Created": p.created || "",
+    "Updated": p.updated || ""
+  }));
+  const ws = XLSX.utils.json_to_sheet(exportData);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Permits");
   XLSX.writeFile(wb, "jmr-permits.xlsx");
@@ -153,14 +166,18 @@ function importFile(ev) {
         const wb = XLSX.read(e.target.result, { type: "binary" });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
         const ps = rows.map(row => ({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-          permitNo: row["Permit No"] || row.permitNo || "",
-          platform: row.Platform || "",
-          permitType: row.Type || "General",
-          expiryDate: row["Expiry Date"] || "",
-          status: row.Status || "Active",
-          description: row.Description || "",
-          created: new Date().toISOString()
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          permitNo: row["Permit No"] || row.permitNo || row["permitNo"] || "",
+          workpackNo: row["Workpack"] || row.workpackNo || row["Workpack No"] || "",
+          platform: row.Platform || row.platform || "",
+          permitType: row.Type || row.permitType || row["Permit Type"] || "General",
+          shift: row.Shift || row.shift || "",
+          issueDate: row["Issue Date"] || row.issueDate || "",
+          expiryDate: row["Expiry Date"] || row.expiryDate || row.Expiry || "",
+          status: row.Status || row.status || "Active",
+          description: row.Description || row.description || "",
+          created: row.Created || row.created || new Date().toISOString(),
+          updated: row.Updated || row.updated || new Date().toISOString()
         }));
         if (confirm("Import " + ps.length + "?")) save(ps);
       }
